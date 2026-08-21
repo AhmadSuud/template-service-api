@@ -1,0 +1,33 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+import uvicorn
+from config import Config
+from routers import templates, dashboard, logs
+
+app = FastAPI(
+    title="Notification Management API",
+    description="API for Next.js Dashboard to manage Notification Templates and Dashboard Stats",
+    version="1.0.0"
+)
+
+# CORS (Cross-Origin Resource Sharing)
+# Mengizinkan Next.js (port 3000) untuk mengakses API ini
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"], # Sangat aman untuk mode development
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Menyambungkan Router dengan prefix /api/v1 (Sesuai dengan file lib/api.js di Next.js)
+app.include_router(dashboard.router, prefix="/api/v1", tags=["Dashboard"])
+app.include_router(templates.router, prefix="/api/v1", tags=["Templates"])
+app.include_router(logs.router, prefix="/api/v1", tags=["Delivery Logs"])
+
+@app.get("/")
+def root():
+    return {"message": "Template Service API is running!"}
+
+if __name__ == "__main__":
+    uvicorn.run("main:app", host=Config.API_HOST, port=Config.API_PORT, reload=True)

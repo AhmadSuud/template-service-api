@@ -1,0 +1,22 @@
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+class Config:
+    API_PORT = int(os.getenv('API_PORT', 8123))
+    API_HOST = os.getenv('API_HOST', '0.0.0.0')
+    
+    DB_HOST = os.getenv('DB_HOST')
+    DB_PORT = os.getenv('DB_PORT')
+    DB_NAME = os.getenv('DB_NAME')
+    DB_USER = os.getenv('DB_USER')
+    DB_PASSWORD = os.getenv('DB_PASSWORD')
+    
+    KAFKA_BOOTSTRAP_SERVERS = os.getenv('KAFKA_BOOTSTRAP_SERVERS')
+    KAFKA_TEMPLATE_TOPIC = os.getenv('KAFKA_TEMPLATE_TOPIC', 'templates.raw')
+    KAFKA_RAW_TOPIC = os.getenv('KAFKA_RAW_TOPIC', 'notification.3raw')
+
+    @classmethod
+    def get_db_connection_string(cls):
+        return f"host={cls.DB_HOST} port={cls.DB_PORT} dbname={cls.DB_NAME} user={cls.DB_USER} password={cls.DB_PASSWORD}"
