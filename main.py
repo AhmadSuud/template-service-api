@@ -10,8 +10,6 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# CORS (Cross-Origin Resource Sharing)
-# Mengizinkan Next.js (port 3000) untuk mengakses API ini
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"], # Sangat aman untuk mode development
