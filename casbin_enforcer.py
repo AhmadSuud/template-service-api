@@ -9,8 +9,6 @@ _enforcer: casbin.Enforcer = None
 
 
 class Psycopg2Adapter(casbin.persist.Adapter):
-    """Minimal read-only adapter — policy is managed via seed.py or direct SQL."""
-
     def load_policy(self, model):
         conn = get_db_connection()
         try:
@@ -40,6 +38,12 @@ def get_enforcer() -> casbin.Enforcer:
         model_path = os.path.join(os.path.dirname(__file__), 'casbin_model.conf')
         _enforcer = casbin.Enforcer(model_path, Psycopg2Adapter())
     return _enforcer
+
+
+def reload_enforcer() -> casbin.Enforcer:
+    global _enforcer
+    _enforcer = None
+    return get_enforcer()
 
 
 def require_permission(obj: str, act: str):
