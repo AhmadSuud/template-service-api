@@ -1,6 +1,5 @@
 from pydantic import BaseModel
 from typing import Optional
-from uuid import UUID
 
 
 class PreferenceBase(BaseModel):
@@ -10,7 +9,6 @@ class PreferenceBase(BaseModel):
     kanal_preferensi: str          # 'email' | 'sms' | 'whatsapp'
     status_langganan: int           # 1=active, 0=inactive
     kode_segmen: Optional[str] = None
-    segment_id: Optional[UUID] = None
 
 
 class PreferenceCreate(PreferenceBase):

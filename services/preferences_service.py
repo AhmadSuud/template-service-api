@@ -36,24 +36,17 @@ class PreferencesService:
             cursor.execute(f"""
                 SELECT np.cif, np.acct_no, np.no_hp, np.email,
                        np.kanal_preferensi, np.status_langganan,
-                       np.kode_segmen, np.segment_id,
+                       np.kode_segmen,
                        bt.nama_template as segment_name
                 FROM nasabah_preferences np
-                LEFT JOIN bni_notification_templates bt ON bt.id = np.segment_id
+                LEFT JOIN bni_notification_templates bt ON bt.kode_segmen = np.kode_segmen
                 {where}
                 ORDER BY np.cif
                 LIMIT %s OFFSET %s
             """, params + [page_size, offset])
 
             rows = cursor.fetchall()
-            data = []
-            for row in rows:
-                d = dict(row)
-                if d.get('segment_id') is not None:
-                    d['segment_id'] = str(d['segment_id'])
-                data.append(d)
-
-            return {'data': data, 'total': total, 'page': page, 'page_size': page_size}
+            return {'data': [dict(r) for r in rows], 'total': total, 'page': page, 'page_size': page_size}
         finally:
             cursor.close()
             conn.close()
@@ -64,18 +57,18 @@ class PreferencesService:
         cursor = conn.cursor()
         try:
             cursor.execute("""
-                SELECT np.*, bt.nama_template as segment_name
+                SELECT np.cif, np.acct_no, np.no_hp, np.email,
+                       np.kanal_preferensi, np.status_langganan,
+                       np.kode_segmen,
+                       bt.nama_template as segment_name
                 FROM nasabah_preferences np
-                LEFT JOIN bni_notification_templates bt ON bt.id = np.segment_id
+                LEFT JOIN bni_notification_templates bt ON bt.kode_segmen = np.kode_segmen
                 WHERE np.cif = %s
             """, (cif,))
             row = cursor.fetchone()
             if not row:
                 return None
-            d = dict(row)
-            if d.get('segment_id') is not None:
-                d['segment_id'] = str(d['segment_id'])
-            return d
+            return dict(row)
         finally:
             cursor.close()
             conn.close()
@@ -87,20 +80,17 @@ class PreferencesService:
         try:
             cursor.execute("""
                 INSERT INTO nasabah_preferences
-                    (cif, acct_no, no_hp, email, kanal_preferensi, status_langganan, kode_segmen, segment_id)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                    (cif, acct_no, no_hp, email, kanal_preferensi, status_langganan, kode_segmen)
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
                 RETURNING *
             """, (
                 data.cif, data.acct_no, data.no_hp, data.email,
                 data.kanal_preferensi, data.status_langganan,
-                data.kode_segmen, str(data.segment_id) if data.segment_id else None,
+                data.kode_segmen,
             ))
             row = cursor.fetchone()
             conn.commit()
-            d = dict(row)
-            if d.get('segment_id') is not None:
-                d['segment_id'] = str(d['segment_id'])
-            return d
+            return dict(row)
         except Exception as e:
             conn.rollback()
             raise e
@@ -117,23 +107,20 @@ class PreferencesService:
                 UPDATE nasabah_preferences SET
                     acct_no = %s, no_hp = %s, email = %s,
                     kanal_preferensi = %s, status_langganan = %s,
-                    kode_segmen = %s, segment_id = %s
+                    kode_segmen = %s
                 WHERE cif = %s
                 RETURNING *
             """, (
                 data.acct_no, data.no_hp, data.email,
                 data.kanal_preferensi, data.status_langganan,
-                data.kode_segmen, str(data.segment_id) if data.segment_id else None,
+                data.kode_segmen,
                 cif,
             ))
             row = cursor.fetchone()
             conn.commit()
             if not row:
                 return None
-            d = dict(row)
-            if d.get('segment_id') is not None:
-                d['segment_id'] = str(d['segment_id'])
-            return d
+            return dict(row)
         except Exception as e:
             conn.rollback()
             raise e
@@ -159,21 +146,17 @@ class PreferencesService:
 
     @staticmethod
     def get_segments() -> list[dict]:
-        """List bni_notification_templates for segment_id dropdown."""
+        """List active bni_notification_templates for kode_segmen selection."""
         conn = get_db_connection()
         cursor = conn.cursor()
         try:
             cursor.execute("""
-                SELECT id, nama_template, kanal, kode_segmen
+                SELECT kode_segmen, nama_template, kanal
                 FROM bni_notification_templates
-                WHERE is_active = true
+                WHERE is_active = true AND kode_segmen IS NOT NULL
                 ORDER BY nama_template
             """)
-            rows = cursor.fetchall()
-            return [
-                {**dict(r), 'id': str(r['id'])}
-                for r in rows
-            ]
+            return [dict(r) for r in cursor.fetchall()]
         finally:
             cursor.close()
             conn.close()
