@@ -2,7 +2,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 from config import Config
-from routers import templates, dashboard, logs
+from routers import templates, dashboard, logs, auth as auth_router
+from casbin_enforcer import get_enforcer
 
 app = FastAPI(
     title="Notification Management API",
@@ -19,9 +20,15 @@ app.add_middleware(
 )
 
 # Menyambungkan Router dengan prefix /api/v1 (Sesuai dengan file lib/api.js di Next.js)
+app.include_router(auth_router.router, prefix="/api/v1", tags=["Auth"])
 app.include_router(dashboard.router, prefix="/api/v1", tags=["Dashboard"])
 app.include_router(templates.router, prefix="/api/v1", tags=["Templates"])
 app.include_router(logs.router, prefix="/api/v1", tags=["Delivery Logs"])
+
+@app.on_event("startup")
+def startup():
+    get_enforcer()  # warm up singleton
+
 
 @app.get("/")
 def root():
