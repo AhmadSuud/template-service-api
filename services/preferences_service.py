@@ -34,14 +34,11 @@ class PreferencesService:
 
             offset = (page - 1) * page_size
             cursor.execute(f"""
-                SELECT np.cif, np.acct_no, np.no_hp, np.email,
-                       np.kanal_preferensi, np.status_langganan,
-                       np.kode_segmen,
-                       bt.nama_template as segment_name
-                FROM nasabah_preferences np
-                LEFT JOIN bni_notification_templates bt ON bt.kode_segmen = np.kode_segmen
+                SELECT cif, acct_no, no_hp, email,
+                       kanal_preferensi, status_langganan, kode_segmen
+                FROM nasabah_preferences
                 {where}
-                ORDER BY np.cif
+                ORDER BY cif
                 LIMIT %s OFFSET %s
             """, params + [page_size, offset])
 
@@ -57,13 +54,10 @@ class PreferencesService:
         cursor = conn.cursor()
         try:
             cursor.execute("""
-                SELECT np.cif, np.acct_no, np.no_hp, np.email,
-                       np.kanal_preferensi, np.status_langganan,
-                       np.kode_segmen,
-                       bt.nama_template as segment_name
-                FROM nasabah_preferences np
-                LEFT JOIN bni_notification_templates bt ON bt.kode_segmen = np.kode_segmen
-                WHERE np.cif = %s
+                SELECT cif, acct_no, no_hp, email,
+                       kanal_preferensi, status_langganan, kode_segmen
+                FROM nasabah_preferences
+                WHERE cif = %s
             """, (cif,))
             row = cursor.fetchone()
             if not row:
