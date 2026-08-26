@@ -57,6 +57,7 @@ async def live_view_ws(
 ):
     payload = _validate_token(token) if token else None
     if not payload:
+        await websocket.accept()
         await websocket.close(code=http_status.WS_1008_POLICY_VIOLATION)
         return
 
@@ -84,6 +85,7 @@ async def live_view_ws(
                 try:
                     await websocket.send_json(event)
                 except Exception:
+                    stop_event.set()
                     break
 
     kafka_task = asyncio.create_task(kafka_loop())
@@ -106,5 +108,5 @@ async def live_view_ws(
             await kafka_task
         except asyncio.CancelledError:
             pass
-        consumer.close()
+        await asyncio.to_thread(consumer.close)
         logger.info(f"WebSocket disconnected, consumer {group_id} closed")

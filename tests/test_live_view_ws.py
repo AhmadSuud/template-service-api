@@ -12,16 +12,16 @@ def _valid_token() -> str:
 
 
 def test_ws_rejects_missing_token():
-    with pytest.raises(Exception):
-        with client.websocket_connect("/api/v1/ws/live-view") as ws:
-            # Server should close immediately with 1008
-            ws.receive_text()
+    with client.websocket_connect("/api/v1/ws/live-view") as ws:
+        # Server accepts then closes with 1008; receive_json raises WebSocketDisconnect
+        with pytest.raises(Exception):
+            ws.receive_json()
 
 
 def test_ws_rejects_invalid_token():
-    with pytest.raises(Exception):
-        with client.websocket_connect("/api/v1/ws/live-view?token=bad.token.here") as ws:
-            ws.receive_text()
+    with client.websocket_connect("/api/v1/ws/live-view?token=bad.token.here") as ws:
+        with pytest.raises(Exception):
+            ws.receive_json()
 
 
 def test_ws_accepts_valid_token_and_sends_connected():
