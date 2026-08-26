@@ -16,6 +16,8 @@ def get_templates(
 ):
     try:
         return TemplateService.get_all_templates()
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -29,6 +31,8 @@ def create_template(
         # Override created_by with authenticated user
         template.created_by = current_user['email']
         return TemplateService.create_template(template)
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -64,6 +68,8 @@ def delete_template(
         conn.commit()
         kafka_notifier.send_template_update(event_type='DELETE', template_id=template_id)
         return {"message": "Template deleted successfully"}
+    except HTTPException:
+        raise
     except Exception as e:
         conn.rollback()
         raise HTTPException(status_code=500, detail=str(e))
