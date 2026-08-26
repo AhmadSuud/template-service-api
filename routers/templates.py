@@ -85,34 +85,3 @@ def update_template(
     raise HTTPException(status_code=501, detail="Not implemented")
 
 
-@router.post("/templates/{template_id}/publish")
-def publish_template(
-    template_id: str,
-    current_user=Depends(require_permission('/api/v1/templates/*/publish', 'POST'))
-):
-    """Maker publishes a draft template — sets status directly to approved."""
-    conn = get_db_connection()
-    try:
-        with conn.cursor() as cur:
-            cur.execute(
-                """UPDATE notification_templates_2
-                   SET status = 'approved', is_active = TRUE, submitted_by = %s::uuid
-                   WHERE id = %s AND status = 'draft' AND deleted_at IS NULL
-                   RETURNING id""",
-                (current_user['id'], template_id)
-            )
-            row = cur.fetchone()
-            if not row:
-                raise HTTPException(
-                    status_code=400,
-                    detail="Template not found or not in draft status"
-                )
-            conn.commit()
-        return {"message": "Template published"}
-    except HTTPException:
-        raise
-    except Exception as e:
-        conn.rollback()
-        raise HTTPException(status_code=500, detail=str(e))
-    finally:
-        conn.close()

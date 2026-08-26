@@ -26,15 +26,6 @@ CREATE TABLE IF NOT EXISTS casbin_rule (
 
 CREATE INDEX IF NOT EXISTS idx_casbin_rule_ptype ON casbin_rule(ptype);
 
--- Add workflow columns to existing templates table
--- Replace notification_templates_2 with actual table name if different
-ALTER TABLE notification_templates_2
-    ADD COLUMN IF NOT EXISTS status       VARCHAR(20) NOT NULL DEFAULT 'draft'
-                                          CHECK (status IN ('draft','pending','approved','rejected')),
-    ADD COLUMN IF NOT EXISTS submitted_by UUID REFERENCES users(id),
-    ADD COLUMN IF NOT EXISTS reviewed_by  UUID REFERENCES users(id),
-    ADD COLUMN IF NOT EXISTS review_note  TEXT;
-
 -- Trigger to keep updated_at current on users
 CREATE OR REPLACE FUNCTION set_updated_at()
 RETURNS TRIGGER AS $$

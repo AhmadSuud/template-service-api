@@ -21,7 +21,6 @@ CASBIN_RULES = [
     ("p", "maker", "/api/v1/templates/*", "GET"),
     ("p", "maker", "/api/v1/templates/*", "PUT"),
     ("p", "maker", "/api/v1/templates/*", "DELETE"),
-    ("p", "maker", "/api/v1/templates/*/publish", "POST"),
     ("p", "maker", "/api/v1/logs", "GET"),
     ("p", "maker", "/api/v1/auth/me", "GET"),
     # Checker permissions — view only
