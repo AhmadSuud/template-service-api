@@ -17,6 +17,10 @@ class Config:
     KAFKA_TEMPLATE_TOPIC = os.getenv('KAFKA_TEMPLATE_TOPIC', 'templates.raw')
     KAFKA_RAW_TOPIC = os.getenv('KAFKA_RAW_TOPIC', 'notification.3raw')
 
+    JWT_SECRET_KEY = os.getenv('JWT_SECRET_KEY', 'change-me-in-production-use-32-char-min')
+    JWT_ALGORITHM = os.getenv('JWT_ALGORITHM', 'HS256')
+    JWT_EXPIRE_HOURS = int(os.getenv('JWT_EXPIRE_HOURS', 8))
+
     @classmethod
     def get_db_connection_string(cls):
         return f"host={cls.DB_HOST} port={cls.DB_PORT} dbname={cls.DB_NAME} user={cls.DB_USER} password={cls.DB_PASSWORD}"
