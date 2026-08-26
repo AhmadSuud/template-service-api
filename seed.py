@@ -22,12 +22,19 @@ CASBIN_RULES = [
     ("p", "maker", "/api/v1/templates/*", "PUT"),
     ("p", "maker", "/api/v1/templates/*", "DELETE"),
     ("p", "maker", "/api/v1/logs", "GET"),
+    ("p", "maker", "/api/v1/preferences", "GET"),
+    ("p", "maker", "/api/v1/preferences", "POST"),
+    ("p", "maker", "/api/v1/preferences/*", "GET"),
+    ("p", "maker", "/api/v1/preferences/*", "PUT"),
+    ("p", "maker", "/api/v1/preferences/*", "DELETE"),
     ("p", "maker", "/api/v1/auth/me", "GET"),
     # Checker permissions — view only
     ("p", "checker", "/api/v1/dashboard/stats", "GET"),
     ("p", "checker", "/api/v1/templates", "GET"),
     ("p", "checker", "/api/v1/templates/*", "GET"),
     ("p", "checker", "/api/v1/logs", "GET"),
+    ("p", "checker", "/api/v1/preferences", "GET"),
+    ("p", "checker", "/api/v1/preferences/*", "GET"),
     ("p", "checker", "/api/v1/auth/me", "GET"),
 ]
 
