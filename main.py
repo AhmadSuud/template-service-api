@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 from config import Config
-from routers import templates, dashboard, logs, auth as auth_router
+from routers import templates, dashboard, logs, auth as auth_router, live_view as live_view_router
 from casbin_enforcer import get_enforcer
 
 app = FastAPI(
@@ -24,6 +24,7 @@ app.include_router(auth_router.router, prefix="/api/v1", tags=["Auth"])
 app.include_router(dashboard.router, prefix="/api/v1", tags=["Dashboard"])
 app.include_router(templates.router, prefix="/api/v1", tags=["Templates"])
 app.include_router(logs.router, prefix="/api/v1", tags=["Delivery Logs"])
+app.include_router(live_view_router.router, prefix="/api/v1", tags=["Live View"])
 
 @app.on_event("startup")
 def startup():

@@ -16,6 +16,7 @@ class Config:
     KAFKA_BOOTSTRAP_SERVERS = os.getenv('KAFKA_BOOTSTRAP_SERVERS')
     KAFKA_TEMPLATE_TOPIC = os.getenv('KAFKA_TEMPLATE_TOPIC', 'templates.raw')
     KAFKA_RAW_TOPIC = os.getenv('KAFKA_RAW_TOPIC', 'notification.3raw')
+    KAFKA_LIVE_VIEW_TOPIC = os.getenv('KAFKA_LIVE_VIEW_TOPIC', 'notification.3raw')
 
     JWT_SECRET_KEY = os.getenv('JWT_SECRET_KEY', 'change-me-in-production-use-32-char-min')
     JWT_ALGORITHM = os.getenv('JWT_ALGORITHM', 'HS256')
