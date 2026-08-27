@@ -142,3 +142,24 @@ Desktop.ini
 
 produce.py
 tes_retry.py
+
+# Secrets & credentials
+.env.*
+*.env
+secrets/
+credentials/
+
+# Kafka SSL certs & keystores
+*.pem
+*.jks
+*.p12
+*.pfx
+*.key
+*.crt
+*.cer
+*.der
+client.properties
+kafka*.properties
+
+# Superpowers SDD workspace
+.superpowers/sdd/
