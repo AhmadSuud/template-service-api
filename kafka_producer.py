@@ -7,7 +7,7 @@ logger = logging.getLogger(__name__)
 
 class KafkaSyncProducer:
     def __init__(self):
-        self.producer = Producer({'bootstrap.servers': Config.KAFKA_BOOTSTRAP_SERVERS})
+        self.producer = Producer(Config.kafka_base_config())
 
     def send_template_update(self, event_type: str, template_id: str, data: dict = None):
         """Kirim event (CREATE/UPDATE/DELETE) ke ETL Engine"""
