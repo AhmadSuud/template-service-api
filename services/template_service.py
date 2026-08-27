@@ -1,8 +1,6 @@
-import uuid
-import json
 from database import get_db_connection
 from models.template import TemplateCreate
-from kafka_producer import kafka_notifier
+
 
 class TemplateService:
     @staticmethod
@@ -11,13 +9,13 @@ class TemplateService:
         cursor = conn.cursor()
         try:
             cursor.execute("""
-                SELECT 
+                SELECT
                     COUNT(*) as total,
-                    COUNT(*) FILTER (WHERE channel = 'email') as email_total,
-                    COUNT(*) FILTER (WHERE channel = 'wa') as wa_total,
-                    COUNT(*) FILTER (WHERE channel = 'sms') as sms_total
-                FROM notification_templates_2
-                WHERE deleted_at IS NULL
+                    COUNT(*) FILTER (WHERE kanal = 'email') as email_total,
+                    COUNT(*) FILTER (WHERE kanal = 'whatsapp') as wa_total,
+                    COUNT(*) FILTER (WHERE kanal = 'sms') as sms_total
+                FROM bni_notification_templates
+                WHERE is_active = true
             """)
             return cursor.fetchone()
         finally:
@@ -29,7 +27,11 @@ class TemplateService:
         conn = get_db_connection()
         cursor = conn.cursor()
         try:
-            cursor.execute("SELECT * FROM notification_templates_2 WHERE deleted_at IS NULL ORDER BY created_at DESC")
+            cursor.execute("""
+                SELECT id, nama_template, kanal, kode_segmen, subject, body, is_active, created_at
+                FROM bni_notification_templates
+                ORDER BY created_at DESC
+            """)
             return cursor.fetchall()
         finally:
             cursor.close()
@@ -39,43 +41,33 @@ class TemplateService:
     def create_template(data: TemplateCreate):
         conn = get_db_connection()
         cursor = conn.cursor()
-        new_id = str(uuid.uuid4())
         try:
             cursor.execute("""
-                INSERT INTO notification_templates_2 
-                (id, name, channel, subject, body, variables, is_active, metadatas, attachments, created_by)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                INSERT INTO bni_notification_templates
+                (nama_template, kanal, kode_segmen, subject, body, is_active)
+                VALUES (%s, %s, %s, %s, %s, %s)
                 RETURNING *
             """, (
-                new_id, data.name, data.channel, data.subject, data.body, 
-                json.dumps(data.variables), data.is_active, json.dumps(data.metadatas), 
-                json.dumps(data.attachments), data.created_by
+                data.nama_template, data.kanal, data.kode_segmen,
+                data.subject, data.body, data.is_active,
             ))
-            created_template = cursor.fetchone()
+            created = cursor.fetchone()
             conn.commit()
-
-            # Panggil Kafka agar ETL Engine tahu ada template baru
-            kafka_notifier.send_template_update(
-                event_type='CREATE', 
-                template_id=new_id, 
-                data=dict(created_template)
-            )
-            return created_template
+            return created
         except Exception as e:
             conn.rollback()
             raise e
         finally:
             cursor.close()
             conn.close()
-            
-        # Add this inside the TemplateService class
+
     @staticmethod
     def get_template_by_id(template_id: str):
         conn = get_db_connection()
         cursor = conn.cursor()
         try:
             cursor.execute(
-                "SELECT * FROM notification_templates_2 WHERE id = %s AND deleted_at IS NULL",
+                "SELECT * FROM bni_notification_templates WHERE id = %s",
                 (template_id,)
             )
             return cursor.fetchone()

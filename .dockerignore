@@ -1,0 +1,13 @@
+.env
+*.pem
+*.jks
+*.p12
+*.key
+*.crt
+__pycache__
+*.pyc
+*.pyo
+.pytest_cache
+.git
+.gitignore
+tests/

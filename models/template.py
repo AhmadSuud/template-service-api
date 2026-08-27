@@ -1,27 +1,25 @@
 from pydantic import BaseModel
-from typing import Optional, Dict, Any
+from typing import Optional
 from datetime import datetime
 from uuid import UUID
 
+
 class TemplateBase(BaseModel):
-    name: str
-    channel: str
-    subject: Optional[str] = ""
+    nama_template: str
+    kanal: str
+    kode_segmen: Optional[str] = None
+    subject: Optional[str] = None
     body: str
-    variables: Optional[Dict[str, Any]] = {}
     is_active: bool = True
-    metadatas: Optional[Dict[str, Any]] = {}
-    attachments: Optional[Dict[str, Any]] = {}
+
 
 class TemplateCreate(TemplateBase):
-    created_by: str = "admin"
+    pass
+
 
 class TemplateResponse(TemplateBase):
     id: UUID
     created_at: datetime
-    updated_at: datetime
-    deleted_at: Optional[datetime] = None
 
     class Config:
         from_attributes = True
-        

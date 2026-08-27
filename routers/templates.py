@@ -3,7 +3,6 @@ from models.template import TemplateCreate
 from services.template_service import TemplateService
 from casbin_enforcer import require_permission
 from database import get_db_connection
-from kafka_producer import kafka_notifier
 
 router = APIRouter()
 
@@ -23,11 +22,9 @@ def get_templates(
 @router.post("/templates")
 def create_template(
     template: TemplateCreate,
-    current_user=Depends(require_permission('/api/v1/templates', 'POST'))
+    _user=Depends(require_permission('/api/v1/templates', 'POST'))
 ):
     try:
-        # Override created_by with authenticated user
-        template.created_by = current_user['email']
         return TemplateService.create_template(template)
     except HTTPException:
         raise
@@ -43,7 +40,7 @@ def get_template(
     try:
         template = TemplateService.get_template_by_id(template_id)
         if not template:
-            raise HTTPException(status_code=404, detail="Template not found")
+            raise HTTPException(status_code=404, detail="Segment not found")
         return template
     except HTTPException:
         raise
@@ -60,12 +57,11 @@ def delete_template(
     cursor = conn.cursor()
     try:
         cursor.execute(
-            "UPDATE notification_templates_2 SET deleted_at = NOW() WHERE id = %s",
+            "UPDATE bni_notification_templates SET is_active = false WHERE id = %s",
             (template_id,)
         )
         conn.commit()
-        kafka_notifier.send_template_update(event_type='DELETE', template_id=template_id)
-        return {"message": "Template deleted successfully"}
+        return {"message": "Segment deleted successfully"}
     except HTTPException:
         raise
     except Exception as e:
@@ -79,9 +75,6 @@ def delete_template(
 @router.put("/templates/{template_id}")
 def update_template(
     template_id: str,
-    current_user=Depends(require_permission('/api/v1/templates/*', 'PUT'))
+    _user=Depends(require_permission('/api/v1/templates/*', 'PUT'))
 ):
-    """Stub — maker can edit a draft template (full implementation pending)."""
     raise HTTPException(status_code=501, detail="Not implemented")
-
-
