@@ -24,6 +24,13 @@ class Config:
     KAFKA_LIVE_TOPIC_SMS = os.getenv('KAFKA_LIVE_TOPIC_SMS', 'notification.sms')
 
     @classmethod
+    def schema_registry_config(cls) -> dict:
+        cfg = {'url': cls.KAFKA_SCHEMA_REGISTRY_URL}
+        if cls.KAFKA_SSL_CA_LOCATION:
+            cfg['ssl.ca.location'] = cls.KAFKA_SSL_CA_LOCATION
+        return cfg
+
+    @classmethod
     def kafka_base_config(cls) -> dict:
         cfg = {'bootstrap.servers': cls.KAFKA_BOOTSTRAP_SERVERS or ''}
         if cls.KAFKA_SECURITY_PROTOCOL and cls.KAFKA_SECURITY_PROTOCOL != 'PLAINTEXT':

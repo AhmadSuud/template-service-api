@@ -8,6 +8,7 @@ from fastapi import status as http_status
 from jose import JWTError, jwt
 from confluent_kafka import Consumer, KafkaError
 from config import Config
+from services.avro_helper import deserialize_value
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -27,11 +28,11 @@ def _validate_token(token: str) -> dict | None:
         return None
 
 
-def _parse_kafka_message(raw_bytes: bytes, channel: str, kafka_ts_ms: int | None = None) -> dict | None:
+def _parse_kafka_message(raw_bytes: bytes, channel: str, kafka_ts_ms: int | None = None, topic: str = '') -> dict | None:
     import re
     from datetime import datetime, timezone
     try:
-        raw = json.loads(raw_bytes.decode('utf-8'))
+        raw = deserialize_value(raw_bytes, topic) or {}
         event_id     = raw.get("event_id", str(uuid.uuid4()))
         sender       = raw.get("sender", raw.get("from_name", ""))
         receiver     = raw.get("receiver", raw.get("to", raw.get("recipient", "")))
@@ -125,7 +126,7 @@ async def live_view_ws(
                     continue
                 ts_type, ts_ms = msg.timestamp()
                 kafka_ts = ts_ms if ts_ms and ts_ms > 0 else None
-                event = _parse_kafka_message(msg.value(), channel, kafka_ts)
+                event = _parse_kafka_message(msg.value(), channel, kafka_ts, topic)
                 if event:
                     # Hand off to asyncio safely; skip if queue full (backpressure)
                     try:

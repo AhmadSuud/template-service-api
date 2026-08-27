@@ -1,6 +1,7 @@
 import json
 import time
 from config import Config
+from services.avro_helper import deserialize_value
 
 ENV_BROKER_ID = 'env-default'
 _INTERNAL_PREFIXES = ('__', '_schemas', '_confluent')
@@ -129,10 +130,7 @@ class KafkaService:
                     break
                 empty_count = 0
 
-                try:
-                    value = json.loads(msg.value().decode('utf-8')) if msg.value() else None
-                except Exception:
-                    value = msg.value().decode('utf-8', errors='replace') if msg.value() else None
+                value = deserialize_value(msg.value(), topic)
 
                 try:
                     key = msg.key().decode('utf-8') if msg.key() else None
