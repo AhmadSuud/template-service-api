@@ -9,14 +9,15 @@ DbFinalAction = Literal['drop', 'dead_letter', 'alert']
 
 class RateLimitUpdate(BaseModel):
     is_enabled: bool = True
-    max_requests: int = Field(gt=0)
-    window_unit: str = 'message'
     queue_behavior: QueueBehavior
     throttle_ms: int = Field(ge=0, default=0)
 
 
-class RateLimitResponse(RateLimitUpdate):
+class RateLimitResponse(BaseModel):
     channel: str
+    is_enabled: bool
+    queue_behavior: QueueBehavior
+    throttle_ms: int
     updated_at: datetime
 
     class Config:

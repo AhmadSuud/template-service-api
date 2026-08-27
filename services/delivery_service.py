@@ -19,7 +19,7 @@ class DeliveryService:
         cursor = conn.cursor()
         try:
             cursor.execute(
-                "SELECT channel, is_enabled, max_requests, window_unit, queue_behavior, throttle_ms, updated_at "
+                "SELECT channel, is_enabled, queue_behavior, throttle_ms, updated_at "
                 "FROM rate_limit_config ORDER BY channel"
             )
             return [dict(r) for r in cursor.fetchall()]
@@ -35,20 +35,16 @@ class DeliveryService:
             cursor.execute("""
                 INSERT INTO rate_limit_config
                     (channel, is_enabled, max_requests, window_unit, queue_behavior, throttle_ms)
-                VALUES (%s, %s, %s, %s, %s, %s)
+                VALUES (%s, %s, 0, 'message', %s, %s)
                 ON CONFLICT (channel) DO UPDATE SET
                     is_enabled     = EXCLUDED.is_enabled,
-                    max_requests   = EXCLUDED.max_requests,
-                    window_unit    = EXCLUDED.window_unit,
                     queue_behavior = EXCLUDED.queue_behavior,
                     throttle_ms    = EXCLUDED.throttle_ms,
                     updated_at     = now()
-                RETURNING *
+                RETURNING channel, is_enabled, queue_behavior, throttle_ms, updated_at
             """, (
                 channel,
                 data.is_enabled,
-                data.max_requests,
-                data.window_unit,
                 data.queue_behavior,
                 data.throttle_ms,
             ))
