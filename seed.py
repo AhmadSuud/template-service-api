@@ -100,6 +100,20 @@ CASBIN_RULES = [
     ("p", "superadmin", "/api/v1/admin/policies", "POST"),
     ("p", "superadmin", "/api/v1/admin/policies", "DELETE"),
     ("p", "superadmin", "/api/v1/auth/me", "GET"),
+    # Workers — read for all roles (Data Source UX bridge)
+    ("p", "maker",      "/api/v1/workers", "GET"),
+    ("p", "checker",    "/api/v1/workers", "GET"),
+    ("p", "superadmin", "/api/v1/workers", "GET"),
+    # Workers — write for superadmin only
+    ("p", "superadmin", "/api/v1/workers", "POST"),
+    ("p", "superadmin", "/api/v1/workers/*", "GET"),
+    ("p", "superadmin", "/api/v1/workers/*", "PUT"),
+    ("p", "superadmin", "/api/v1/workers/*", "DELETE"),
+    ("p", "superadmin", "/api/v1/workers/*", "POST"),
+    # Superadmin — Kafka access (needed for Worker topic picker and Data Source page)
+    ("p", "superadmin", "/api/v1/kafka/brokers",   "GET"),
+    ("p", "superadmin", "/api/v1/kafka/brokers/*",  "GET"),
+    ("p", "superadmin", "/api/v1/kafka/topics/messages", "GET"),
 ]
 
 ROLE_ASSIGNMENTS = [
